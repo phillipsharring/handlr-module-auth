@@ -1,6 +1,8 @@
 # handlr-module-auth
 
-Accounts and sign-in for [Handlr](https://handlr.dev) apps: signup, login, remember-me,
+![Handlr](handlr.png)
+
+Accounts and sign-in for [handlr](https://github.com/phillipsharring/handlr-mono) apps: signup, login, remember-me,
 logout, forgot and reset password, email verification, profile changes (name, username,
 email, password) and blocking. It also owns the tables for roles and permissions, which
 the framework's `PermissionService` reads.
@@ -11,7 +13,7 @@ One repo, two packages:
   `Handlr\Module\Auth`.
 - `@phillipsharring/handlr-module-auth` (npm): the pages and components.
 
-Requires handlr-backend 0.24 or later.
+📖 **Design:** [ADR 0006](https://github.com/phillipsharring/handlr-mono/blob/main/docs/adr/0006-auth-module.md)
 
 ## Install
 
@@ -20,7 +22,11 @@ composer require phillipsharring/handlr-module-auth
 npm install @phillipsharring/handlr-module-auth
 ```
 
-**Backend.** Add the provider, and name the module's two pipes in your pipe stack:
+One module, two manifests, lockstep version.
+
+## Setup
+
+**1. Register the service provider**, and name the module's two pipes in your pipe stack:
 
 ```php
 // backend/app/config.php
@@ -47,9 +53,9 @@ use Handlr\Module\Auth\RememberMe\RememberMePipe;
         ->junction('api.authed')
 ```
 
-Then `composer run migrate`.
+**2. Migrate:** `composer run migrate`. See [Tables](#tables) for what an existing app gets.
 
-**Frontend.** Add the module, and let Tailwind see its pages:
+**3. Add the frontend module**, and let Tailwind see its pages:
 
 ```js
 // frontend/site.config.js
@@ -67,7 +73,7 @@ its own `login`, `signup`, `forgot-password`, `reset-password`, `verify-email` o
 `profile` page, handlr-build stops with a route collision: delete yours (or don't use
 the module's frontend).
 
-**Email templates** stay in your app, so they carry its look:
+**4. Email templates** stay in your app, so they carry its look:
 `resources/views/emails/verify-email.php` (gets `$name`, `$verifyUrl`, `$appName`,
 `$subject`, `$expiresHours`) and `resources/views/emails/password-reset.php` (`$name`,
 `$resetUrl`, `$appName`, `$subject`, `$expiresMinutes`). Links are built from `app.url`.
@@ -159,6 +165,15 @@ A column that exists is left alone even if its definition differs from the modul
 - Turnstile, when on, refuses outside `local` and `testing` if its secret is missing,
   rather than quietly switching off.
 
+## Removal
+
+1. Remove `AuthServiceProvider::class` from `config.php`, and `RememberMePipe` and
+   `CheckBlockedPipe` from your pipe stack.
+2. Remove `auth` from `site.config.js` and the `@source` line from your CSS.
+3. `composer remove phillipsharring/handlr-module-auth` and
+   `npm uninstall @phillipsharring/handlr-module-auth`.
+4. The tables stay: other code (and your users) almost certainly still needs them.
+
 ## Development
 
 Tests run in Docker against basic-services' MySQL, from the umbrella repo:
@@ -169,3 +184,15 @@ make test-module MODULE=auth [PHP=8.6]
 ```
 
 `npm test` checks that `src/` stays browser-safe.
+
+## Requires
+
+- `phillipsharring/handlr-backend` >=0.24 (the testing kit, `Request::cookie()`,
+  `Response::withCookie()`, `Request::clientIp()`)
+- `@phillipsharring/handlr-frontend` >=0.24 (peer: CSRF, toasts and the auth-gated
+  widgets the pages use)
+- PHP 8.4+ with `ext-curl` (Turnstile)
+
+## License
+
+MIT

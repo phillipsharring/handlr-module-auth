@@ -19,6 +19,9 @@
     "login",
     "signup"
   ],
+  "peerDependencies": {
+    "@phillipsharring/handlr-frontend": ">=0.24.0 <1.0.0"
+  },
   "scripts": {
     "test": "node ../check-browser-safety.mjs ."
   },
@@ -26,5 +29,9 @@
   "license": "MIT",
   "engines": {
     "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/phillipsharring/handlr-module-auth.git"
   }
 }
