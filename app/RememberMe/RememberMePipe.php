@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Handlr\Module\Auth\RememberMe;
+
+use Handlr\Core\Request;
+use Handlr\Core\Response;
+use Handlr\Pipes\Pipe;
+use Handlr\Session\SessionInterface;
+
+/**
+ * Signs a returning browser in from its remember-me cookie. Goes in the app's
+ * pipe stack after StartSessionPipe and before LoadCurrentUserPipe.
+ */
+class RememberMePipe implements Pipe
+{
+    public function __construct(
+        private readonly RememberTokens $rememberTokens,
+        private readonly SessionInterface $session,
+        private readonly AuthCookies $authCookies,
+    ) {}
+
+    public function handle(Request $request, Response $response, array $args, callable $next): Response
+    {
+        if ($this->session->get('user_id')) {
+            return $next($request, $response, $args);
+        }
+
+        $token = $this->authCookies->rememberToken($request);
+        if ($token === null) {
+            return $next($request, $response, $args);
+        }
+
+        $user = $this->rememberTokens->userFor($token);
+        if ($user === null) {
+            // Unknown, stale or blocked: drop the cookie so it stops trying.
+            return $this->authCookies->withoutRememberToken($next($request, $response, $args));
+        }
+
+        $this->session->regenerate();
+        $this->session->set('user_id', $user->id);
+
+        return $next($request, $response, $args);
+    }
+}

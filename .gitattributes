@@ -1,0 +1,7 @@
+/tests export-ignore
+/phpunit.xml export-ignore
+/pages export-ignore
+/components export-ignore
+/src export-ignore
+/package.json export-ignore
+/.gitattributes export-ignore

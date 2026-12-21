@@ -1,0 +1,30 @@
+{
+  "name": "@phillipsharring/handlr-module-auth",
+  "version": "0.1.0",
+  "description": "Accounts and sign-in for handlr apps: login, signup, password reset, email verification and profile pages",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src",
+    "pages",
+    "components"
+  ],
+  "keywords": [
+    "handlr",
+    "module",
+    "auth",
+    "login",
+    "signup"
+  ],
+  "scripts": {
+    "test": "node ../check-browser-safety.mjs ."
+  },
+  "author": "Phillip Harrington <phillip@phillipharrington.com> (https://phillipharrington.com/)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}
