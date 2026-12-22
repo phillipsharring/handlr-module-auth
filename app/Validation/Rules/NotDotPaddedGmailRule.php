@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Handlr\Module\Auth\Rules;
+namespace Handlr\Module\Auth\Validation\Rules;
 
-use Handlr\Preconditions\Violation;
+use Handlr\Module\Auth\AuthConfig;
+use Handlr\Validation\Rules\BaseRule;
 
 /**
  * Gmail addresses padded out with dots, like a.b.c.d@gmail.com.
@@ -17,27 +18,39 @@ use Handlr\Preconditions\Violation;
  * Three or more dots is refused. Two still pass, because first.middle.last is
  * how real people write their address. Anything after a `+` is ignored, since
  * Gmail ignores it too and a tag is a legitimate thing to use. Switched by
- * `auth.checks.dot_padded_gmail`.
+ * Switched off by `auth.checks.dot_padded_gmail` => false.
+ *
+ * Rule name: `not_dot_padded_gmail`.
  */
-final class DotPaddedGmail implements EmailRule
+final class NotDotPaddedGmailRule extends BaseRule
 {
     public const MESSAGE = 'Gmail ignores dots in addresses, so please enter yours without them.';
 
     private const DOMAINS = ['gmail.com', 'googlemail.com'];
     private const MAX_DOTS = 2;
 
-    public function check(string $email): ?Violation
+    public function __construct(private readonly AuthConfig $config) {}
+
+    public function validate(mixed $value, array $ruleArgs, array $data = []): bool
     {
+        if (!$this->config->check('dot_padded_gmail') || !is_string($value)) {
+            return true;
+        }
+        $email = trim($value);
         $at = strrpos($email, '@');
         if ($at === false) {
-            return null;
+            return true;
         }
-        $domain = strtolower(trim(substr($email, $at + 1)));
+        $domain = strtolower(substr($email, $at + 1));
         if (!in_array($domain, self::DOMAINS, true)) {
-            return null;
+            return true;
         }
         $local = explode('+', substr($email, 0, $at), 2)[0];
+        if (substr_count($local, '.') > self::MAX_DOTS) {
+            $this->errorMessage = self::MESSAGE;
+            return false;
+        }
 
-        return substr_count($local, '.') > self::MAX_DOTS ? new Violation(self::MESSAGE, 'dot_padded_gmail') : null;
+        return true;
     }
 }

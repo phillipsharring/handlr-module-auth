@@ -11,7 +11,6 @@ use Handlr\Handlers\HandlerResult;
 use Handlr\Module\Auth\EmailVerification\Data\EmailVerificationTokensTable;
 use Handlr\Module\Auth\Events\EmailChangedEvent;
 use Handlr\Module\Auth\Mail\MailThrottle;
-use Handlr\Module\Auth\Rules\EmailRules;
 use Handlr\Module\Auth\Users\UsersTable;
 
 /**
@@ -32,7 +31,6 @@ class ChangeEmailHandler implements Handler
     public function __construct(
         private readonly UsersTable $users,
         private readonly EmailVerificationTokensTable $verificationTokens,
-        private readonly EmailRules $emailRules,
         private readonly MailThrottle $throttle,
         private readonly EventManager $events,
         private readonly HandlerResult $result,
@@ -55,11 +53,6 @@ class ChangeEmailHandler implements Handler
         $existing = $this->users->findByEmail($input->email);
         if ($existing !== null && $existing->id !== $user->id) {
             return $this->result->fail(['email' => 'A user with this email already exists.']);
-        }
-
-        $violation = $this->emailRules->check($input->email);
-        if ($violation !== null) {
-            return $this->result->fail(['email' => $violation->message]);
         }
 
         // Asked before anything moves: refusing afterwards would leave the

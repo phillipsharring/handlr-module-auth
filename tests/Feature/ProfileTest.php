@@ -59,6 +59,8 @@ it('changes the email: needs the password, un-verifies, refuses a taken address'
 
     expect($this->json(patchProfile($this, PatchUpdateEmail::class, ['email' => 'new@example.test', 'current_password' => 'nope']))['errors'])->toHaveKey('current_password');
     expect($this->json(patchProfile($this, PatchUpdateEmail::class, ['email' => 'grace@example.test', 'current_password' => 'correct horse']))['errors'])->toHaveKey('email');
+    expect($this->json(patchProfile($this, PatchUpdateEmail::class, ['email' => 'x@mailinator.com', 'current_password' => 'correct horse']))['errors'])
+        ->toBe(['email' => 'Please use a non-disposable email address.']);
 
     $same = patchProfile($this, PatchUpdateEmail::class, ['email' => 'ADA@example.test', 'current_password' => 'correct horse']);
     expect($this->json($same)['status'])->toBe('success');

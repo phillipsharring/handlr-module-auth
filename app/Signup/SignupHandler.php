@@ -11,8 +11,7 @@ use Handlr\Handlers\HandlerResult;
 use Handlr\Module\Auth\AuthConfig;
 use Handlr\Module\Auth\Events\UserSignedUpEvent;
 use Handlr\Module\Auth\Passwords;
-use Handlr\Module\Auth\Rules\EmailRules;
-use Handlr\Module\Auth\Rules\Usernames;
+use Handlr\Module\Auth\Users\Usernames;
 use Handlr\Module\Auth\Users\UsersTable;
 use LogicException;
 
@@ -30,7 +29,6 @@ class SignupHandler implements Handler
 
     public function __construct(
         private readonly UsersTable $users,
-        private readonly EmailRules $emailRules,
         private readonly Usernames $usernames,
         private readonly Passwords $passwords,
         private readonly SignupAttributes $attributes,
@@ -41,16 +39,9 @@ class SignupHandler implements Handler
 
     public function handle(SignupInput|HandlerInput $input): ?HandlerResult
     {
-        $violation = $this->emailRules->check($input->email);
-        if ($violation !== null) {
-            return $this->result->fail(['email' => $violation->message]);
-        }
-
-        if ($input->username !== '') {
-            $refusal = $this->usernames->refusal($input->username);
-            if ($refusal !== null) {
-                return $this->result->fail(['username' => $refusal]);
-            }
+        // Shape, reserved names and the email checks are SignupInput's rules.
+        if ($input->username !== '' && $this->usernames->isTaken($input->username)) {
+            return $this->result->fail(['username' => Usernames::TAKEN]);
         }
 
         if ($this->users->findByEmail($input->email) !== null) {

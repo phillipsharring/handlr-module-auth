@@ -2,18 +2,23 @@
 
 declare(strict_types=1);
 
-namespace Handlr\Module\Auth\Rules;
+namespace Handlr\Module\Auth\Validation\Rules;
 
-use Handlr\Preconditions\Violation;
+use Handlr\Module\Auth\AuthConfig;
+use Handlr\Validation\Rules\BaseRule;
 
 /**
  * Throwaway email providers, refused at signup and on an email change.
  * A curated list of the common ones; extend it as new ones turn up in spam
- * signups. Switched by `auth.checks.disposable_email`.
+ * signups. Switched off by `auth.checks.disposable_email` => false.
+ *
+ * Rule name: `not_disposable`.
  */
-final class DisposableEmailDomains implements EmailRule
+final class NotDisposableRule extends BaseRule
 {
     public const MESSAGE = 'Please use a non-disposable email address.';
+
+    public function __construct(private readonly AuthConfig $config) {}
 
     private const DOMAINS = [
         '0815.ru',
@@ -200,14 +205,21 @@ final class DisposableEmailDomains implements EmailRule
         'zoemail.org',
     ];
 
-    public function check(string $email): ?Violation
+    public function validate(mixed $value, array $ruleArgs, array $data = []): bool
     {
-        $at = strrpos($email, '@');
-        if ($at === false) {
-            return null;
+        if (!$this->config->check('disposable_email') || !is_string($value)) {
+            return true;
         }
-        $domain = strtolower(trim(substr($email, $at + 1)));
+        $at = strrpos($value, '@');
+        if ($at === false) {
+            return true;
+        }
+        $domain = strtolower(trim(substr($value, $at + 1)));
+        if (in_array($domain, self::DOMAINS, true)) {
+            $this->errorMessage = self::MESSAGE;
+            return false;
+        }
 
-        return in_array($domain, self::DOMAINS, true) ? new Violation(self::MESSAGE, 'disposable_email') : null;
+        return true;
     }
 }

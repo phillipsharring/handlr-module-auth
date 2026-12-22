@@ -29,7 +29,7 @@ class SignupInput extends ValidatedInput
 
     public function validate(): array
     {
-        return $this->validateWith(['username' => ['required', 'string|trim,min:3,max:30']]);
+        return $this->validateWith(['username' => ['required', 'string|trim,min:3,max:30', 'username', 'not_reserved']]);
     }
 
     /** For apps that set `auth.signup.username_required` to false. */
@@ -37,7 +37,7 @@ class SignupInput extends ValidatedInput
     {
         $username = trim((string) ($this->body['username'] ?? ''));
 
-        return $this->validateWith($username === '' ? [] : ['username' => ['nullable', 'string|trim,min:3,max:30']]);
+        return $this->validateWith($username === '' ? [] : ['username' => ['nullable', 'string|trim,min:3,max:30', 'username', 'not_reserved']]);
     }
 
     private function validateWith(array $usernameRule): array
@@ -45,7 +45,7 @@ class SignupInput extends ValidatedInput
         $errors = $this->runValidation([
             'name' => ['nullable', 'string|trim,max:255'],
             ...$usernameRule,
-            'email' => ['required', 'email', 'string|trim,max:255'],
+            'email' => ['required', 'email', 'string|trim,max:255', 'not_disposable', 'not_dot_padded_gmail'],
             'password' => ['required', 'string|min:8,max:255', 'confirmed'],
         ]);
         if ($errors !== []) {

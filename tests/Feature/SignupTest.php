@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 use Handlr\Module\Auth\Events\UserSignedUpEvent;
-use Handlr\Module\Auth\Rules\DisposableEmailDomains;
-use Handlr\Module\Auth\Rules\DotPaddedGmail;
+use Handlr\Module\Auth\Validation\Rules\NotDisposableRule;
+use Handlr\Module\Auth\Validation\Rules\NotDotPaddedGmailRule;
+use Handlr\Module\Auth\Validation\Rules\NotReservedRule;
+use Handlr\Module\Auth\Validation\Rules\UsernameRule;
 use Handlr\Module\Auth\Signup\PostSignup;
 use Handlr\Module\Auth\Signup\SignupAttributes;
 use Handlr\Module\Auth\Signup\SignupInput;
@@ -92,13 +94,24 @@ it('validates the form', function () {
 });
 
 it('applies the email rules, each switchable', function () {
-    expect($this->json(signup($this, ['email' => 'x@mailinator.com']))['errors'])->toBe(['email' => DisposableEmailDomains::MESSAGE]);
-    expect($this->json(signup($this, ['email' => 'a.d.a.l@gmail.com']))['errors'])->toBe(['email' => DotPaddedGmail::MESSAGE]);
+    expect($this->json(signup($this, ['email' => 'x@mailinator.com']))['errors'])->toBe(['email' => NotDisposableRule::MESSAGE]);
+    expect($this->json(signup($this, ['email' => 'a.d.a.l@gmail.com']))['errors'])->toBe(['email' => NotDotPaddedGmailRule::MESSAGE]);
 
     $this->withConfig(['auth.checks.disposable_email' => false, 'auth.checks.dot_padded_gmail' => false]);
     expect($this->statusOf(signup($this, ['email' => 'x@mailinator.com'])))->toBe(200);
     $this->session()->destroy();
     expect($this->statusOf(signup($this, ['username' => 'grace', 'email' => 'a.d.a.l@gmail.com'])))->toBe(200);
+});
+
+it('checks the username\'s shape and the reserved names, app extras included', function () {
+    expect($this->json(signup($this, ['username' => 'ada lovelace']))['errors'])->toBe(['username' => UsernameRule::MESSAGE]);
+    expect($this->json(signup($this, ['username' => 'Admin']))['errors'])->toBe(['username' => NotReservedRule::MESSAGE]);
+
+    $this->withConfig(['auth.reserved_usernames' => ['Lists']]);
+    expect($this->json(signup($this, ['username' => 'lists']))['errors'])->toBe(['username' => NotReservedRule::MESSAGE]);
+
+    $this->withConfig(['auth.checks.reserved_usernames' => false]);
+    expect($this->statusOf(signup($this, ['username' => 'admin'])))->toBe(200);
 });
 
 it('lets an app make the username optional', function () {

@@ -13,7 +13,7 @@
     "require": {
         "php": ">=8.4",
         "ext-curl": "*",
-        "phillipsharring/handlr-backend": ">=0.24.0 <1.0.0"
+        "phillipsharring/handlr-backend": ">=0.25.0 <1.0.0"
     },
     "require-dev": {
         "pestphp/pest": "^4.3"

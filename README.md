@@ -137,8 +137,10 @@ From lightest to heaviest:
    validated input (`submitted` is everything the form posted) and returns columns for
    the new row.
 4. **Extra `meta` on `/api/auth/me`.** Bind your own `Status\AuthStatusExtras`.
-5. **Email rules.** Extend `Rules\EmailRules`, return your `EmailRule`s from
-   `extraRules()`, and bind your class.
+5. **Signup checks.** They're validation rules the module adds (`not_disposable`,
+   `not_dot_padded_gmail`, `username`, `not_reserved`), so the form errors come back
+   like any other field's. Switch them off in `auth.checks`. Adding your own checks to
+   the module's forms isn't possible yet.
 6. **Your own user class.** Extend `Users\UserRecord` for typed access to your columns
    and set `auth.user_record`.
 7. **Rebinding** any module service. The escape hatch: if you need it, the module is
@@ -187,8 +189,8 @@ make test-module MODULE=auth [PHP=8.6]
 
 ## Requires
 
-- `phillipsharring/handlr-backend` >=0.24 (the testing kit, `Request::cookie()`,
-  `Response::withCookie()`, `Request::clientIp()`)
+- `phillipsharring/handlr-backend` >=0.25 (validation rules from providers, ADR 0007;
+  the testing kit, cookies and `Request::clientIp()` from 0.24)
 - `@phillipsharring/handlr-frontend` >=0.24 (peer: CSRF, toasts and the auth-gated
   widgets the pages use)
 - PHP 8.4+ with `ext-curl` (Turnstile)

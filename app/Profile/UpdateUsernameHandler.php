@@ -7,7 +7,7 @@ namespace Handlr\Module\Auth\Profile;
 use Handlr\Handlers\Handler;
 use Handlr\Handlers\HandlerInput;
 use Handlr\Handlers\HandlerResult;
-use Handlr\Module\Auth\Rules\Usernames;
+use Handlr\Module\Auth\Users\Usernames;
 use Handlr\Module\Auth\Users\UsersTable;
 
 class UpdateUsernameHandler implements Handler
@@ -25,9 +25,8 @@ class UpdateUsernameHandler implements Handler
             return $this->result->fail(['User not found.']);
         }
 
-        $refusal = $this->usernames->refusal($input->username, $user->id);
-        if ($refusal !== null) {
-            return $this->result->fail(['username' => $refusal]);
+        if ($this->usernames->isTaken($input->username, $user->id)) {
+            return $this->result->fail(['username' => Usernames::TAKEN]);
         }
 
         $user->username = $input->username;

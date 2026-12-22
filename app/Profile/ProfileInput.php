@@ -23,13 +23,13 @@ class ProfileInput extends ValidatedInput
 
     public function validateUsername(): array
     {
-        return $this->validateWith(['username' => ['required', 'string|trim,min:3,max:30']]);
+        return $this->validateWith(['username' => ['required', 'string|trim,min:3,max:30', 'username', 'not_reserved']]);
     }
 
     public function validateEmail(): array
     {
         return $this->validateWith([
-            'email' => ['required', 'email', 'string|trim,max:255'],
+            'email' => ['required', 'email', 'string|trim,max:255', 'not_disposable', 'not_dot_padded_gmail'],
             'current_password' => ['required', 'string|min:1'],
         ]);
     }

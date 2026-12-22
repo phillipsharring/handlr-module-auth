@@ -90,6 +90,12 @@ class AuthServiceProvider extends ServiceProvider
             ->end();
     }
 
+    /** The module's validation rules: `not_disposable`, `not_dot_padded_gmail`, `username`, `not_reserved`. */
+    public function namespaces(): array
+    {
+        return ['rules' => ['Handlr\\Module\\Auth\\Validation\\Rules\\']];
+    }
+
     public function migrationPaths(): array
     {
         return [dirname(__DIR__) . '/migrations'];

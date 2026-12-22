@@ -4,7 +4,7 @@
 
 First release (ADR 0006, step 2): the sign-in code that each app carried in `app/Auth`,
 `app/Users` and `app/Profile`, as a module. Built from reuselists' version (the most
-complete and the only tested one) merged with the skeleton's, on handlr-backend 0.24.
+complete and the only tested one) merged with the skeleton's, on handlr-backend 0.25.
 
 Differences from the app copies it replaces:
 
@@ -20,5 +20,8 @@ Differences from the app copies it replaces:
 - **Login takes as long for an unknown address as for a wrong password.**
 - **New events:** `user.logged_out`, `user.password_changed`. Events carry a `context`
   for the cookies named in `auth.event_cookies`.
-- **Extension points:** `SignupAttributes`, `AuthStatusExtras`, `EmailRules`,
+- **The signup checks are validation rules** (`not_disposable`, `not_dot_padded_gmail`,
+  `username`, `not_reserved`; ADR 0007), so their errors arrive with the rest of the
+  form's, and each is switched by `auth.checks`.
+- **Extension points:** `SignupAttributes`, `AuthStatusExtras`,
   `auth.user_record`.
